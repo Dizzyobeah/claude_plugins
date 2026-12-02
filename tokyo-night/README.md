@@ -2,7 +2,7 @@
 
 Tokyo Night colours (after [enkia.tokyo-night](https://marketplace.visualstudio.com/items?itemName=enkia.tokyo-night)) for Claude Code. It has two parts:
 
-- **Terminal:** `Tokyo Night` and `Tokyo Night Storm` in the `/theme` picker (`themes/*.json`).
+- **Terminal:** `Tokyo Night`, `Tokyo Night Storm` and `Tokyo Night Day` in the `/theme` picker (`themes/*.json`).
 - **Desktop and mobile apps:** a look set at session start (`hooks/register.ts`).
 
 - **Dark:** Night (`#1a1b26`) or Storm (`#24283b`), chosen with the `variant` row in the config menu.
