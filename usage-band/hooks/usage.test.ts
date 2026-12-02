@@ -119,7 +119,7 @@ describe('usage-band', () => {
     host(on, line('m1', 'claude-opus-5-5', 500))
     on('ui.render', { component: 'AbovePrompt' }, () => ({ type: 'Box', props: {}, children: [] })) // the engine's own band: empty
     const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
-    expect((await band.find({ type: 'Text', text: /Usage/ }))?.props?.color).toBe('suggestion')
+    expect((await band.find({ type: 'Text', text: /Usage/ }))?.props?.color).toBeUndefined()
     await band.unmount()
     await $.command.run({ command: 'usage-band', args: 'pane', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 120 } })
     const pane = await $.ui.mount({ plugin: 'usage-band', surface: 'desktop', component: 'Pane', requestId: 'usage', props: { title: 'Usage', isFocused: false, bodyColumns: 80, placement: 'dock', scroll: { bodyRows: 20, offset: 0 }, view: {} } })

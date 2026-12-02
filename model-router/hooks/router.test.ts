@@ -298,12 +298,12 @@ describe('model-router', () => {
     })
   }
 
-  test('on desktop the band has no dark fill and uses theme colours', async ($, on) => {
+  test('on desktop the band sets no colours of its own', async ($, on) => {
     engine(on, () => 'standard')
     const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
     const title = await ui.find({ type: 'Text', text: /^ 🤖 Router Active $/ })
     expect(title?.props?.backgroundColor).toBeUndefined()
-    expect(title?.props?.color).toBe('suggestion')
+    expect(title?.props?.color).toBeUndefined()
     await ui.unmount()
   })
 })

@@ -7,17 +7,16 @@ import type { Effort, Mode, Tier } from '../types'
 // per tier; automatic routing never picks xhigh or max (see /route effort).
 // Opus 5.5's own default is medium, and the docs say it beats Opus 5 at high on coding.
 const TIERS = {
-  // color is a theme key, not an ANSI name: ANSI names draw from the terminal palette and ignore the theme.
-  simple: { model: 'claude-haiku-5-5', color: 'suggestion', effort: 'low', input: 0.1, output: 0.5, cacheRead: 0.01 },
-  standard: { model: 'claude-sonnet-5-5', color: 'success', effort: 'medium', input: 2, output: 10, cacheRead: 0.2 },
-  complex: { model: 'claude-opus-5-5', color: 'merged', effort: 'medium', input: 4, output: 20, cacheRead: 0.2 },
+  simple: { model: 'claude-haiku-5-5', effort: 'low', input: 0.1, output: 0.5, cacheRead: 0.01 },
+  standard: { model: 'claude-sonnet-5-5', effort: 'medium', input: 2, output: 10, cacheRead: 0.2 },
+  complex: { model: 'claude-opus-5-5', effort: 'medium', input: 4, output: 20, cacheRead: 0.2 },
   // Fable and Mythos: manual only (/route fable|mythos), 2.5x Opus price, double confirmation.
   // The classifier never picks them (not in LABELS). Mythos 5.1 needs Project Glasswing access.
-  frontier: { model: 'claude-fable-5-1', color: 'warning', effort: 'medium', input: 10, output: 50, cacheRead: 0.25 },
-  mythos: { model: 'claude-mythos-5-1', color: 'error', effort: 'medium', input: 10, output: 50, cacheRead: 0.25 },
+  frontier: { model: 'claude-fable-5-1', effort: 'medium', input: 10, output: 50, cacheRead: 0.25 },
+  mythos: { model: 'claude-mythos-5-1', effort: 'medium', input: 10, output: 50, cacheRead: 0.25 },
 } as const
 
-// Powerline-style separator on a terminal (needs a Nerd/Powerline font); colours are always the active theme's.
+// Powerline-style separator on a terminal (needs a Nerd/Powerline font).
 const SEP = '\ue0b1'
 
 const LABELS = ['simple', 'standard', 'complex'] as const
@@ -233,9 +232,9 @@ export const register: Register = on => {
     const { tier, isClassifying } = await read($, route)
     const t = await read($, totals)
     const { Box, Text } = $.ui.resolve(e)
-    const { model, color } =
+    const { model } =
       m === 'off'
-        ? { model: await $.session.model(), color: undefined }
+        ? { model: await $.session.model() }
         : TIERS[m === 'auto' ? tier : m]
     const effort = m === 'off' ? undefined : effortFor(m === 'auto' ? tier : m, await read($, effortOverride))
     const label = m === 'auto' ? 'Active' : m === 'off' ? 'Off' : 'Locked'
@@ -244,21 +243,19 @@ export const register: Register = on => {
       ? 'classifying…'
       : `${tokens(t.tokens)} tok · ${money(t.cost)} · saved ${money(t.baseline - t.cost)} vs Opus`
 
-    const dim = m === 'off'
     const sep = e.surface === 'terminal' ? SEP : '·'
-    const [title, muted, good] = ['suggestion', 'subtle', 'success']
 
     // ponytail: one flat run of segments; add a segment by adding a <Text> and a sep.
     const row = (
-      <Text wrap="truncate-end" dimColor={dim}>
-        <Text color={title} bold>{` 🤖 Router ${label} `}</Text>
-        <Text color={muted}>{sep}</Text>
+      <Text wrap="truncate-end">
+        <Text>{` 🤖 Router ${label} `}</Text>
+        <Text>{sep}</Text>
         <Text> </Text>
-        <Text color={color} bold>{model}</Text>
-        {effort && <Text color={muted}>{` · effort ${effort}`}</Text>}
+        <Text>{model}</Text>
+        {effort && <Text>{` · effort ${effort}`}</Text>}
         <Text> </Text>
-        <Text color={muted}>{sep}</Text>
-        <Text color={good}>{` ${detail} `}</Text>
+        <Text>{sep}</Text>
+        <Text>{` ${detail} `}</Text>
       </Text>
     )
 

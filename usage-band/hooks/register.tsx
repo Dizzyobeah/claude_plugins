@@ -22,16 +22,6 @@ const SCAN_CMD = `find "$HOME/.claude/projects" -name '*.jsonl' -mtime -7 -exec 
 // Powerline-style separator; no background fill, so the band sits on Claude Code's own background.
 const SEP = ''
 
-// model-router's per-model colors.
-const COLORS: [string, string][] = [
-  ['haiku', 'suggestion'], ['sonnet', 'success'], ['opus', 'merged'], ['fable', 'warning'], ['mythos', 'error'],
-]
-const colorOf = (model: string) => COLORS.find(([k]) => model.includes(k))?.[1] ?? 'subtle'
-
-// Theme keys, so every surface follows the active theme.
-const c = { title: 'suggestion', muted: 'subtle', good: 'success', warn: 'warning', bad: 'error' }
-const heat = (pct: number) => (pct >= 90 ? c.bad : pct >= 70 ? c.warn : c.good)
-
 const tokens = (n: number) =>
   n < 1000 ? `${n}` : n < 1e6 ? `${(n / 1000).toFixed(1)}k` : `${(n / 1e6).toFixed(2)}M`
 
@@ -170,13 +160,13 @@ export const register: Register = on => {
     const pct = (l: typeof five) => (l ? `${l.percentUsed}%` : 'n/a')
     const row = (
       <Button key="usage" label="Usage" plain onPress={() => openPane($)}>
-        <Text bold color={c.title}>{' 📊 Usage '}</Text>
-        <Text color={c.muted}>{sep}</Text>
-        <Text color={five ? heat(five.percentUsed) : c.muted}>{` Session ${pct(five)} `}</Text>
-        <Text color={c.muted}>{sep}</Text>
-        <Text color={c.good}>{` Today ${tokens(sum(s.today))} tok `}</Text>
-        <Text color={c.muted}>{sep}</Text>
-        <Text color={week ? heat(week.percentUsed) : c.muted}>{` Week ${pct(week)} `}</Text>
+        <Text>{' 📊 Usage '}</Text>
+        <Text>{sep}</Text>
+        <Text>{` Session ${pct(five)} `}</Text>
+        <Text>{sep}</Text>
+        <Text>{` Today ${tokens(sum(s.today))} tok `}</Text>
+        <Text>{sep}</Text>
+        <Text>{` Week ${pct(week)} `}</Text>
       </Button>
     )
 
@@ -195,16 +185,16 @@ export const register: Register = on => {
       const rows = Object.entries(byModel).sort((x, y) => y[1] - x[1])
       return (
         <Box flexDirection="column">
-          <Text color={c.title} bold>{title}</Text>
-          {rows.length === 0 && <Text color={c.muted}>No usage.</Text>}
+          <Text>{title}</Text>
+          {rows.length === 0 && <Text>No usage.</Text>}
           {rows.map(([model, n]) => {
             const p = (n / total) * 100
             return (
               <Text key={model}>
-                <Text color={colorOf(model)} bold>{`${p.toFixed(1).padStart(5)}% `}</Text>
-                <Text color={colorOf(model)}>{'█'.repeat(Math.max(1, Math.round(p / 5)))}</Text>
+                <Text>{`${p.toFixed(1).padStart(5)}% `}</Text>
+                <Text>{'█'.repeat(Math.max(1, Math.round(p / 5)))}</Text>
                 <Text>{` ${model} `}</Text>
-                <Text color={c.muted}>{tokens(n)}</Text>
+                <Text>{tokens(n)}</Text>
               </Text>
             )
           })}
@@ -215,16 +205,16 @@ export const register: Register = on => {
     return (
       // Fill the terminal's docked pane to its last row; an inline pane, or the desktop's, is only as tall as its content and on the app's own background.
       <Box flexDirection="column" height={isTerminal && e.props.placement === 'dock' ? e.props.scroll.bodyRows : undefined}>
-        {s.isTruncated && <Text color={c.muted}>partial: transcripts cut at 4 MiB</Text>}
+        {s.isTruncated && <Text>partial: transcripts cut at 4 MiB</Text>}
         {section('Today · all sessions', s.today)}
         {section('This week · all sessions', s.week)}
-        <Text color={c.title} bold>{'\nAgents · this session'}</Text>
-        {as.length === 0 && <Text color={c.muted}>No agent has answered yet.</Text>}
+        <Text>{'\nAgents · this session'}</Text>
+        {as.length === 0 && <Text>No agent has answered yet.</Text>}
         {as.map(([id, a]) => (
-          <Box key={id} flexDirection="column" borderStyle="round" borderColor={colorOf(a.model)} paddingX={1}>
-            <Text bold wrap="truncate-end">{a.label}</Text>
-            <Text color={colorOf(a.model)}>{a.model}</Text>
-            <Text color={c.muted}>{`${tokens(a.tokens)} tok · ${a.turns} turn${a.turns === 1 ? '' : 's'} · ${spent ? Math.round((a.tokens / spent) * 100) : 0}%`}</Text>
+          <Box key={id} flexDirection="column">
+            <Text wrap="truncate-end">{a.label}</Text>
+            <Text>{a.model}</Text>
+            <Text>{`${tokens(a.tokens)} tok · ${a.turns} turn${a.turns === 1 ? '' : 's'} · ${spent ? Math.round((a.tokens / spent) * 100) : 0}%`}</Text>
           </Box>
         ))}
       </Box>
