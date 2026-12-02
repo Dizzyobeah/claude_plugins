@@ -2,11 +2,11 @@
 
 A Claude Code mod that classifies every prompt you type and runs the turn on the model that fits:
 
-| Tier | Examples | Model | Effort | Band colour |
-| --- | --- | --- | --- | --- |
-| simple | file renames, git commits, quick lookups | `claude-haiku-5-5` | low | theme `suggestion` |
-| standard | features, refactors, tests, typical bug fixes | `claude-sonnet-5-5` | medium | theme `success` |
-| complex | architecture, deep debugging, multi-file logic | `claude-opus-5-5` | medium | theme `merged` |
+| Tier | Examples | Model | Effort |
+| --- | --- | --- | --- |
+| simple | file renames, git commits, quick lookups | `claude-haiku-5-5` | low |
+| standard | features, refactors, tests, typical bug fixes | `claude-sonnet-5-5` | medium |
+| complex | architecture, deep debugging, multi-file logic | `claude-opus-5-5` | medium |
 
 Classification is one fast Haiku call (`$.model.classify`) before the prompt runs; if it fails the turn keeps the current route (Sonnet at the start of a session).
 Subagents keep their own models.
@@ -17,7 +17,7 @@ A band above the prompt shows the live route and session totals:
  🤖 Router Active  claude-sonnet-5-5 · effort medium  41.2k tok · $0.0912 · saved $0.0911 vs Opus 
 ```
 
-It uses the active theme's colours with no fill of its own. In a terminal it draws Powerline arrow separators, so it needs a Powerline/Nerd Font; without one the arrows show as boxes. In the desktop app it draws `·` separators.
+It sets no colours or styles of its own, so it inherits Claude's theme. In a terminal it draws Powerline arrow separators, so it needs a Powerline/Nerd Font; without one the arrows show as boxes. In the desktop app it draws `·` separators.
 
 Savings compare each turn's tokens with the same tokens billed at Opus 5.5 list price.
 
