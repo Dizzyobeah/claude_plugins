@@ -4,9 +4,9 @@ A Claude Code mod that classifies every prompt you type and runs the turn on the
 
 | Tier | Examples | Model | Effort | Band colour |
 | --- | --- | --- | --- | --- |
-| simple | file renames, git commits, quick lookups | `claude-haiku-5-5` | low | blue |
-| standard | features, refactors, tests, typical bug fixes | `claude-sonnet-5-5` | medium | green |
-| complex | architecture, deep debugging, multi-file logic | `claude-opus-5-5` | medium | magenta |
+| simple | file renames, git commits, quick lookups | `claude-haiku-5-5` | low | theme `suggestion` |
+| standard | features, refactors, tests, typical bug fixes | `claude-sonnet-5-5` | medium | theme `success` |
+| complex | architecture, deep debugging, multi-file logic | `claude-opus-5-5` | medium | theme `merged` |
 
 Classification is one fast Haiku call (`$.model.classify`) before the prompt runs; if it fails the turn keeps the current route (Sonnet at the start of a session).
 Subagents keep their own models.

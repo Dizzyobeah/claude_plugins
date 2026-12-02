@@ -24,9 +24,9 @@ const SEP = ''
 
 // model-router's per-model colors.
 const COLORS: [string, string][] = [
-  ['haiku', 'blue'], ['sonnet', 'green'], ['opus', 'magenta'], ['fable', 'yellow'], ['mythos', 'red'],
+  ['haiku', 'suggestion'], ['sonnet', 'success'], ['opus', 'merged'], ['fable', 'warning'], ['mythos', 'error'],
 ]
-const colorOf = (model: string) => COLORS.find(([k]) => model.includes(k))?.[1] ?? 'gray'
+const colorOf = (model: string) => COLORS.find(([k]) => model.includes(k))?.[1] ?? 'subtle'
 
 // Theme keys, so every surface follows the active theme.
 const c = { title: 'suggestion', muted: 'subtle', good: 'success', warn: 'warning', bad: 'error' }

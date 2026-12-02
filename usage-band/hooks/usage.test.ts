@@ -86,7 +86,7 @@ describe('usage-band', () => {
     await ui.unmount()
   })
 
-  test('the pane has no fill of its own and fills the dock's height', async ($, on) => {
+  test('the pane has no fill of its own and fills the dock height', async ($, on) => {
     host(on, '')
     await $.command.run({ command: 'usage-band', args: 'pane', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 120 } })
     const ui = await $.ui.mount({ plugin: 'usage-band', surface: 'terminal', component: 'Pane', requestId: 'usage', props: { title: 'Usage', isFocused: false, bodyColumns: 80, placement: 'dock', scroll: { bodyRows: 20, offset: 0 }, view: {} } })
