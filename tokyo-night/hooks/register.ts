@@ -10,10 +10,10 @@ const DARK = {
 
 // [dark, light] per accent choice.
 const ACCENTS = {
-  blue: ['#7aa2f7', '#34548a'],
-  purple: ['#bb9af7', '#5a4a78'],
-  cyan: ['#7dcfff', '#166775'],
-  green: ['#9ece6a', '#485e30'],
+  blue: ['#6eaaff', '#34548a'],
+  purple: ['#c896ff', '#5a4a78'],
+  cyan: ['#60d7ff', '#166775'],
+  green: ['#a0e65c', '#485e30'],
 } as const
 
 type Variant = keyof typeof DARK
@@ -25,7 +25,7 @@ const pick = <T extends string>(value: unknown, known: Record<T, unknown>, fallb
 const build = (variant: Variant, accent: Accent, contrast: boolean) =>
   makeColors({
     label: `Tokyo Night ${variant}`,
-    roles: { accent: ACCENTS[accent][0], danger: '#f7768e', success: '#9ece6a', warning: '#e0af68', pro: '#bb9af7' },
+    roles: { accent: ACCENTS[accent][0], danger: '#ff6e96', success: '#a0e65c', warning: '#ffc864', pro: '#c896ff' },
     ...(contrast ? { contrast: 'more' as const } : {}),
     light: {
       roles: { accent: ACCENTS[accent][1], danger: '#8c4351', success: '#485e30', warning: '#8f5e15', pro: '#5a4a78' },
@@ -51,12 +51,12 @@ const build = (variant: Variant, accent: Accent, contrast: boolean) =>
     },
     dark: {
       git: {
-        added: '#9ece6a',
-        removed: '#f7768e',
-        modified: '#e0af68',
-        merged: '#bb9af7',
-        closed: '#f7768e',
-        conflicting: '#ff9e64',
+        added: '#a0e65c',
+        removed: '#ff6e96',
+        modified: '#ffc864',
+        merged: '#c896ff',
+        closed: '#ff6e96',
+        conflicting: '#ff9650',
         draft: '#9099c0',
       },
       gray: {

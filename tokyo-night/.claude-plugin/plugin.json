@@ -1,6 +1,6 @@
 {
   "name": "tokyo-night",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Tokyo Night colour theme (Night or Storm dark, plus Day light) for the Claude desktop and mobile apps, with optional accent, contrast, message style, sound and backdrop",
   "userConfig": {
     "variant": {
