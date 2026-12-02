@@ -1,0 +1,21 @@
+{
+  "name": "tokyo-night",
+  "version": "0.2.0",
+  "description": "Tokyo Night colour theme (Night or Storm dark, plus Day light) for the Claude desktop and mobile apps",
+  "userConfig": {
+    "variant": {
+      "type": "string",
+      "title": "Dark variant",
+      "description": "Which dark palette to use: night (#1a1b26) or storm (#24283b). Light mode is always Tokyo Night Day.",
+      "options": [
+        "night",
+        "storm"
+      ],
+      "default": "night"
+    }
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "author": {
+    "name": "Dizzyobeah"
+  }
+}

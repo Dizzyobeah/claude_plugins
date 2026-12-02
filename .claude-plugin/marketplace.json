@@ -21,6 +21,11 @@
       "name": "vault",
       "source": "./vault",
       "description": "Obsidian vault memory: one note per session (reused on resume), auto-summarised into Log, Key Decisions and Open Questions on exit, rolled into the daily note, with prior vault context injected into the system prompt. You give the vault path at install"
+    },
+    {
+      "name": "tokyo-night",
+      "source": "./tokyo-night",
+      "description": "Tokyo Night colour theme (Night or Storm dark, plus Day light) for the Claude desktop and mobile apps"
     }
   ]
 }
