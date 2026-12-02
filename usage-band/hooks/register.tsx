@@ -4,9 +4,6 @@ import type { EngineInterface as Engine, Register } from 'claude-code'
 import type { Agents, Limit, Scan } from '../types'
 
 const PANE = 'usage'
-// The engine fills a pane with its own colour when the mod draws none, and the API cannot read the terminal's.
-// ponytail: measured from a dark terminal (#1b1d1e); change here if yours differs.
-const PANE_BG = '#1b1d1e'
 const OFF_KEY = 'isOff'
 const TTL_MS = 60_000
 const WEEK_MS = 7 * 86_400_000
@@ -24,9 +21,6 @@ const SCAN_CMD = `find "$HOME/.claude/projects" -name '*.jsonl' -mtime -7 -exec 
 
 // Powerline-style separator; no background fill, so the band sits on Claude Code's own background.
 const SEP = ''
-const TITLE = '#00afff'
-const MUTED = '#808080'
-const GOOD = '#5fd700'
 
 // model-router's per-model colors.
 const COLORS: [string, string][] = [
@@ -34,13 +28,9 @@ const COLORS: [string, string][] = [
 ]
 const colorOf = (model: string) => COLORS.find(([k]) => model.includes(k))?.[1] ?? 'gray'
 
-// The terminal's Powerline hex colours; the desktop's theme keys, which follow its light or dark theme.
-const paletteOf = (surface: string) => {
-  const c = surface === 'terminal'
-    ? { title: TITLE, muted: MUTED, good: GOOD, warn: 'yellow', bad: 'red' }
-    : { title: 'suggestion', muted: 'subtle', good: 'success', warn: 'warning', bad: 'error' }
-  return { ...c, heat: (pct: number) => (pct >= 90 ? c.bad : pct >= 70 ? c.warn : c.good) }
-}
+// Theme keys, so every surface follows the active theme.
+const c = { title: 'suggestion', muted: 'subtle', good: 'success', warn: 'warning', bad: 'error' }
+const heat = (pct: number) => (pct >= 90 ? c.bad : pct >= 70 ? c.warn : c.good)
 
 const tokens = (n: number) =>
   n < 1000 ? `${n}` : n < 1e6 ? `${(n / 1000).toFixed(1)}k` : `${(n / 1e6).toFixed(2)}M`
@@ -178,16 +168,15 @@ export const register: Register = on => {
     // Powerline glyphs need a Nerd Font, which only a terminal has.
     const sep = e.surface === 'terminal' ? SEP : '·'
     const pct = (l: typeof five) => (l ? `${l.percentUsed}%` : 'n/a')
-    const c = paletteOf(e.surface)
     const row = (
       <Button key="usage" label="Usage" plain onPress={() => openPane($)}>
         <Text bold color={c.title}>{' 📊 Usage '}</Text>
         <Text color={c.muted}>{sep}</Text>
-        <Text color={five ? c.heat(five.percentUsed) : c.muted}>{` Session ${pct(five)} `}</Text>
+        <Text color={five ? heat(five.percentUsed) : c.muted}>{` Session ${pct(five)} `}</Text>
         <Text color={c.muted}>{sep}</Text>
         <Text color={c.good}>{` Today ${tokens(sum(s.today))} tok `}</Text>
         <Text color={c.muted}>{sep}</Text>
-        <Text color={week ? c.heat(week.percentUsed) : c.muted}>{` Week ${pct(week)} `}</Text>
+        <Text color={week ? heat(week.percentUsed) : c.muted}>{` Week ${pct(week)} `}</Text>
       </Button>
     )
 
@@ -196,7 +185,6 @@ export const register: Register = on => {
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text } = $.ui.resolve(e)
-    const c = paletteOf(e.surface)
     const isTerminal = e.surface === 'terminal'
     const s = await read($, scan)
     const as = Object.entries(await read($, agents)).sort((x, y) => y[1].tokens - x[1].tokens)
@@ -226,7 +214,7 @@ export const register: Register = on => {
 
     return (
       // Fill the terminal's docked pane to its last row; an inline pane, or the desktop's, is only as tall as its content and on the app's own background.
-      <Box flexDirection="column" backgroundColor={isTerminal ? PANE_BG : undefined} height={isTerminal && e.props.placement === 'dock' ? e.props.scroll.bodyRows : undefined}>
+      <Box flexDirection="column" height={isTerminal && e.props.placement === 'dock' ? e.props.scroll.bodyRows : undefined}>
         {s.isTruncated && <Text color={c.muted}>partial: transcripts cut at 4 MiB</Text>}
         {section('Today · all sessions', s.today)}
         {section('This week · all sessions', s.week)}

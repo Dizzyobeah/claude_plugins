@@ -16,10 +16,8 @@ const TIERS = {
   mythos: { model: 'claude-mythos-5-1', color: 'red', effort: 'medium', input: 10, output: 50, cacheRead: 0.25 },
 } as const
 
-// Powerlevel10k-style band: dark segments, thin arrows between, a solid arrow to close (needs a Nerd/Powerline font).
-const BG = '#303030'
+// Powerline-style separator on a terminal (needs a Nerd/Powerline font); colours are always the active theme's.
 const SEP = '\ue0b1'
-const CAP = '\ue0b0'
 
 const LABELS = ['simple', 'standard', 'complex'] as const
 const ANSWER_TAIL = 500 // characters of Claude's last message the classifier sees
@@ -246,24 +244,20 @@ export const register: Register = on => {
       : `${tokens(t.tokens)} tok · ${money(t.cost)} · saved ${money(t.baseline - t.cost)} vs Opus`
 
     const dim = m === 'off'
-    // Powerline glyphs and a dark fill suit a terminal; the desktop gets plain separators and its theme's colours.
-    const isTerminal = e.surface === 'terminal'
-    const sep = isTerminal ? SEP : '·'
-    const bg = isTerminal ? BG : undefined
-    const [title, muted, soft, good] = isTerminal ? ['#00afff', '#808080', '#a8a8a8', '#5fd700'] : ['suggestion', 'subtle', 'inactive', 'success']
+    const sep = e.surface === 'terminal' ? SEP : '·'
+    const [title, muted, soft, good] = ['suggestion', 'subtle', 'inactive', 'success']
 
     // ponytail: one flat run of segments; add a segment by adding a <Text> and a sep.
     const row = (
       <Text wrap="truncate-end" dimColor={dim}>
-        <Text backgroundColor={bg} color={title} bold>{` 🤖 Router ${label} `}</Text>
-        <Text backgroundColor={bg} color={muted}>{sep}</Text>
-        <Text backgroundColor={bg}> </Text>
-        <Text backgroundColor={bg} color={color} bold>{model}</Text>
-        {effort && <Text backgroundColor={bg} color={soft}>{` · effort ${effort}`}</Text>}
-        <Text backgroundColor={bg}> </Text>
-        <Text backgroundColor={bg} color={muted}>{sep}</Text>
-        <Text backgroundColor={bg} color={good}>{` ${detail} `}</Text>
-        {isTerminal && <Text color={BG}>{CAP}</Text>}
+        <Text color={title} bold>{` 🤖 Router ${label} `}</Text>
+        <Text color={muted}>{sep}</Text>
+        <Text> </Text>
+        <Text color={color} bold>{model}</Text>
+        {effort && <Text color={soft}>{` · effort ${effort}`}</Text>}
+        <Text> </Text>
+        <Text color={muted}>{sep}</Text>
+        <Text color={good}>{` ${detail} `}</Text>
       </Text>
     )
 
