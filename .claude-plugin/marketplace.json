@@ -25,7 +25,7 @@
     {
       "name": "tokyo-night",
       "source": "./tokyo-night",
-      "description": "Tokyo Night colour theme (Night or Storm dark, plus Day light) for the Claude desktop and mobile apps"
+      "description": "Tokyo Night colour theme (Night or Storm dark, plus Day light) for the Claude desktop and mobile apps, with optional accent, contrast, message style, sound and backdrop"
     }
   ]
 }

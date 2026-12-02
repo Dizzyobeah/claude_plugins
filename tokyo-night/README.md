@@ -8,6 +8,17 @@ Tokyo Night colours (after [enkia.tokyo-night](https://marketplace.visualstudio.
 - **Dark:** Night (`#1a1b26`) or Storm (`#24283b`), chosen with the `variant` row in the config menu.
 - **Light:** Tokyo Night Day, always.
 
+Git colours are always set. The other rows in the config menu are optional and off by default (desktop and mobile only):
+
+| Row | Values | Effect |
+| --- | --- | --- |
+| `variant` | `night`, `storm` | Dark palette |
+| `accent` | `blue`, `purple`, `cyan`, `green` | Accent role in both modes |
+| `contrast` | on/off | Stronger borders and focus rings |
+| `style` | on/off | Rounded, accent-bordered message bubbles and a mono tool row |
+| `sound` | on/off | Quiet ambience and soft cues, once you press the speaker in the title bar |
+| `backdrop` | `none`, `gradient` | Soft gradient of the surface colours behind the chat |
+
 ## Install
 
 ```
