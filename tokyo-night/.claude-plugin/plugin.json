@@ -1,7 +1,7 @@
 {
   "name": "tokyo-night",
-  "version": "0.2.0",
-  "description": "Tokyo Night colour theme (Night or Storm dark, plus Day light) for the Claude desktop and mobile apps",
+  "version": "0.3.0",
+  "description": "Tokyo Night colour theme (Night or Storm dark, plus Day light) for the Claude desktop and mobile apps, with optional accent, contrast, message style, sound and backdrop",
   "userConfig": {
     "variant": {
       "type": "string",
@@ -12,6 +12,46 @@
         "storm"
       ],
       "default": "night"
+    },
+    "accent": {
+      "type": "string",
+      "title": "Accent colour",
+      "description": "Accent for links, focus rings and filled controls: blue, purple, cyan or green.",
+      "options": [
+        "blue",
+        "purple",
+        "cyan",
+        "green"
+      ],
+      "default": "blue"
+    },
+    "contrast": {
+      "type": "boolean",
+      "title": "More contrast",
+      "description": "Stronger borders and focus rings.",
+      "default": false
+    },
+    "style": {
+      "type": "boolean",
+      "title": "Message style",
+      "description": "Rounded, accent-bordered message bubbles and a mono tool row in the desktop app.",
+      "default": false
+    },
+    "sound": {
+      "type": "boolean",
+      "title": "Sound",
+      "description": "A quiet ambience and soft cues, played once you press the speaker in the title bar.",
+      "default": false
+    },
+    "backdrop": {
+      "type": "string",
+      "title": "Backdrop",
+      "description": "What sits behind the conversation: none, or a soft gradient of the surface colours.",
+      "options": [
+        "none",
+        "gradient"
+      ],
+      "default": "none"
     }
   },
   "icon": "./.claude-plugin/icon.png",

@@ -8,12 +8,36 @@ const DARK = {
   storm: { 'surface-0': '#1f2335', 'surface-1': '#24283b', 'surface-2': '#292e42', 'surface-3': '#2a2f45' },
 }
 
-const build = (variant: keyof typeof DARK) =>
+// [dark, light] per accent choice.
+const ACCENTS = {
+  blue: ['#7aa2f7', '#34548a'],
+  purple: ['#bb9af7', '#5a4a78'],
+  cyan: ['#7dcfff', '#166775'],
+  green: ['#9ece6a', '#485e30'],
+} as const
+
+type Variant = keyof typeof DARK
+type Accent = keyof typeof ACCENTS
+
+const pick = <T extends string>(value: unknown, known: Record<T, unknown>, fallback: T): T =>
+  typeof value === 'string' && Object.hasOwn(known, value) ? (value as T) : fallback
+
+const build = (variant: Variant, accent: Accent, contrast: boolean) =>
   makeColors({
     label: `Tokyo Night ${variant}`,
-    roles: { accent: '#7aa2f7', danger: '#f7768e', success: '#9ece6a', warning: '#e0af68', pro: '#bb9af7' },
+    roles: { accent: ACCENTS[accent][0], danger: '#f7768e', success: '#9ece6a', warning: '#e0af68', pro: '#bb9af7' },
+    ...(contrast ? { contrast: 'more' as const } : {}),
     light: {
-      roles: { accent: '#34548a', danger: '#8c4351', success: '#485e30', warning: '#8f5e15', pro: '#5a4a78' },
+      roles: { accent: ACCENTS[accent][1], danger: '#8c4351', success: '#485e30', warning: '#8f5e15', pro: '#5a4a78' },
+      git: {
+        added: '#485e30',
+        removed: '#8c4351',
+        modified: '#8f5e15',
+        merged: '#5a4a78',
+        closed: '#8c4351',
+        conflicting: '#8f5e15',
+        draft: '#565a6e',
+      },
       gray: {
         anchors: {
           'surface-0': '#d5d6db',
@@ -26,19 +50,63 @@ const build = (variant: keyof typeof DARK) =>
       },
     },
     dark: {
+      git: {
+        added: '#9ece6a',
+        removed: '#f7768e',
+        modified: '#e0af68',
+        merged: '#bb9af7',
+        closed: '#f7768e',
+        conflicting: '#ff9e64',
+        draft: '#9099c0',
+      },
       gray: {
         anchors: { ...DARK[variant], 'text-primary': '#c0caf5', 'text-secondary': '#a9b1d6', 'text-muted': '#9099c0' },
       },
     },
   })
 
+// Palette names follow light and dark, so one style serves both modes.
+const STYLE: NonNullable<ThemeSetArgs['style']> = {
+  UserMessage: { backgroundColor: 'surface-2', borderColor: 'border-accent', borderWidth: 1, radius: 10, paddingX: 14, paddingY: 10 },
+  AssistantMessage: { radius: 10, paddingX: 4 },
+  ToolUse: { fontFamily: ['mono'], radius: 6, paddingX: 8 },
+}
+
+// Quiet and sparse: it plays for hours beside someone's work.
+const SOUND: NonNullable<ThemeSetArgs['sound']> = {
+  ambience: {
+    layers: [{ wave: 'sine', notes: ['D2', 'A2'], drone: true, gain: 0.08, filter: { type: 'lowpass', hz: 400 } }],
+    reverb: 0.4,
+  },
+  cues: {
+    send: { layers: [{ wave: 'sine', notes: ['A4'], gain: 0.15, release: 0.15 }] },
+    done: { layers: [{ wave: 'sine', notes: ['D5', 'A5'], step: 0.09, gain: 0.15, release: 0.5 }], reverb: 0.3 },
+    error: { layers: [{ wave: 'triangle', notes: ['E3'], gain: 0.2, release: 0.4 }] },
+  },
+}
+
 export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
-    const { theme, problems } = build(options.variant === 'storm' ? 'storm' : 'night')
+    const { theme, problems } = build(
+      pick(options.variant, DARK, 'night'),
+      pick(options.accent, ACCENTS, 'blue'),
+      options.contrast === true,
+    )
     const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
     if (unpainted !== undefined) $.ui.toast(unpainted)
-    const look: ThemeSetArgs = { colors: theme }
-    const set = await $.theme.set(look)
+    const look: ThemeSetArgs = {
+      colors: theme,
+      ...(options.style === true ? { style: STYLE } : {}),
+      ...(options.sound === true ? { sound: SOUND } : {}),
+      ...(options.backdrop === 'gradient'
+        ? { backdrop: { gradient: { stops: ['surface-0', 'surface-1'], angle: 180 } } }
+        : {}),
+    }
+    // An older build refuses a field it doesn't know; fall back to colours alone.
+    const set = await $.theme.set(look).catch(async (error: unknown) => {
+      $.ui.log(String(error))
+      return $.theme.set({ colors: theme })
+    })
     if (!set.isDrawn) $.ui.status(set.reason)
     return next(e)
   })
