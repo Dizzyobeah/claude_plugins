@@ -107,7 +107,8 @@ export const register: Register = (on, options) => {
       $.ui.log(String(error))
       return $.theme.set({ colors: theme })
     })
-    if (!set.isDrawn) $.ui.status(set.reason)
+    // A requestId means the theme waits for a desktop or mobile client and draws when one attaches.
+    if (!set.isDrawn && set.requestId === undefined) $.ui.status(set.reason)
     return next(e)
   })
 }
