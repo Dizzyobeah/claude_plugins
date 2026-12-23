@@ -31,7 +31,7 @@ const engine = (on: On, classify: () => string | undefined | Promise<never>) => 
   calls.classify = 0
   calls.asked.length = 0
   efforts.length = 0
-  on('session.model', () => ({ value: 'claude-opus-5-5' }))
+  on('session.model', () => ({ value: 'claude-opus-5-6' }))
   const store = new Map<string, unknown>()
   on('store.get', ($, e) => ({ value: store.get(e.key) }))
   on('store.set', ($, e) => { store.set(e.key, e.value); return { value: undefined } })
@@ -78,7 +78,7 @@ const answer = ($: Engine, text: string) =>
   $.turn.complete({ turnId: 't1', reason: 'answer', answer: text, durationMs: 1000, isAborted: false })
 
 const step = async ($: Engine) => {
-  const stream = $.turn.step({ turnId: 't1', index: 0, model: 'claude-sonnet-5-5', messageCount: 1 })
+  const stream = $.turn.step({ turnId: 't1', index: 0, model: 'claude-sonnet-5-6', messageCount: 1 })
   for await (const _ of stream) {
   }
 }
@@ -88,8 +88,8 @@ describe('model-router', () => {
     const seen = engine(on, () => 'complex')
     await submit($, 'Redesign the auth architecture across all services')
     await step($)
-    expect(seen).toEqual(['claude-opus-5-5'])
-    expect(await bandText($)).toContain('claude-opus-5-5')
+    expect(seen).toEqual(['claude-opus-5-6'])
+    expect(await bandText($)).toContain('claude-opus-5-6')
   })
 
   test('a reply to Claude keeps the task route; the classifier sees Claude\'s last message', async ($, on) => {
@@ -99,7 +99,7 @@ describe('model-router', () => {
     await answer($, 'Should keys rotate daily or weekly?')
     await submit($, 'weekly')
     await step($)
-    expect(seen).toEqual(['claude-opus-5-5'])
+    expect(seen).toEqual(['claude-opus-5-6'])
     expect(calls.asked[1]?.labels).toContain('reply')
     expect(calls.asked[1]?.text).toContain('Should keys rotate daily or weekly?')
   })
@@ -131,7 +131,7 @@ describe('model-router', () => {
     const seen = engine(on, () => Promise.reject(new Error('down')))
     await submit($, 'add a settings page')
     await step($)
-    expect(seen).toEqual(['claude-sonnet-5-5'])
+    expect(seen).toEqual(['claude-sonnet-5-6'])
   })
 
   test('a failed classification mid-task keeps the current route', async ($, on) => {
@@ -141,7 +141,7 @@ describe('model-router', () => {
     await answer($, 'Should keys rotate daily or weekly?')
     await submit($, 'weekly')
     await step($)
-    expect(seen).toEqual(['claude-opus-5-5'])
+    expect(seen).toEqual(['claude-opus-5-6'])
   })
 
   test('the band shows cost and savings after a turn', async ($, on) => {
@@ -154,7 +154,7 @@ describe('model-router', () => {
       durationMs: 1000,
       isAborted: false,
       usage: {
-        model: 'claude-sonnet-5-5',
+        model: 'claude-sonnet-5-6',
         input_tokens: 1_000_000,
         output_tokens: 0,
         cache_read_input_tokens: 0,
@@ -179,8 +179,8 @@ describe('model-router', () => {
     await submit($, 'rename foo.txt to bar.txt')
     await step($)
     expect(calls.classify).toBe(0)
-    expect(seen).toEqual(['claude-sonnet-5-5'])
-    expect(await bandText($)).toContain('claude-opus-5-5')
+    expect(seen).toEqual(['claude-sonnet-5-6'])
+    expect(await bandText($)).toContain('claude-opus-5-6')
   })
 
   test('/route haiku locks the model without classifying', async ($, on) => {
@@ -194,7 +194,7 @@ describe('model-router', () => {
     await route($, 'auto')
     await submit($, 'Redesign the auth architecture across all services')
     await step($)
-    expect(seen).toEqual(['claude-haiku-5-5', 'claude-opus-5-5'])
+    expect(seen).toEqual(['claude-haiku-5-5', 'claude-opus-5-6'])
   })
 
   test('each tier sends its default effort', async ($, on) => {
@@ -241,15 +241,15 @@ describe('model-router', () => {
     const asked = answerAsks(on, ['Yes, use it', 'Yes, use it'])
     await submit($, 'Redesign the auth architecture across all services')
     await step($)
-    expect(seen).toEqual(['claude-sonnet-5-5'])
-    expect((await route($, 'fable')).text).toContain('locked to claude-fable-5-1')
+    expect(seen).toEqual(['claude-sonnet-5-6'])
+    expect((await route($, 'fable')).text).toContain('locked to claude-fable-5-2')
     expect(asked).toHaveLength(2)
     await submit($, 'rename foo.txt to bar.txt')
     await step($)
     expect(calls.classify).toBe(1)
-    expect(seen).toEqual(['claude-sonnet-5-5', 'claude-fable-5-1'])
+    expect(seen).toEqual(['claude-sonnet-5-6', 'claude-fable-5-2'])
     expect(efforts).toEqual(['medium', 'medium'])
-    expect(await bandText($)).toContain('claude-fable-5-1')
+    expect(await bandText($)).toContain('claude-fable-5-2')
   })
 
   test('Fable and Mythos stay off unless both confirmations are yes', async ($, on) => {
@@ -261,22 +261,22 @@ describe('model-router', () => {
     await route($, 'mythos') // both asks dismissed
     await submit($, 'add a settings page')
     await step($)
-    expect(seen).toEqual(['claude-sonnet-5-5'])
+    expect(seen).toEqual(['claude-sonnet-5-6'])
   })
 
   test('/route mythos locks to Mythos after two yeses', async ($, on) => {
     const seen = engine(on, () => 'standard')
     answerAsks(on, ['Yes, use it', 'Yes, use it'])
-    expect((await route($, 'mythos')).text).toContain('locked to claude-mythos-5-1')
+    expect((await route($, 'mythos')).text).toContain('locked to claude-mythos-5-2')
     await step($)
-    expect(seen).toEqual(['claude-mythos-5-1'])
+    expect(seen).toEqual(['claude-mythos-5-2'])
   })
 
   test('a bad /route argument changes nothing', async ($, on) => {
     engine(on, () => 'simple')
     await route($, 'opus')
     expect((await route($, 'banana')).text).toContain('Usage')
-    expect((await route($, 'status')).text).toContain('claude-opus-5-5')
+    expect((await route($, 'status')).text).toContain('claude-opus-5-6')
   })
 
 
@@ -286,7 +286,7 @@ describe('model-router', () => {
     await route($, 'off')
     await $.turn.complete({
       turnId: 't1', reason: 'answer', answer: 'done', durationMs: 1000, isAborted: false,
-      usage: { model: 'claude-opus-5-5[1m]', input_tokens: 1_000_000, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
+      usage: { model: 'claude-opus-5-6[1m]', input_tokens: 1_000_000, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
     })
     expect(await bandText($)).toContain('saved $0.0000 vs Opus')
   })

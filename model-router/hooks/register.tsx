@@ -5,15 +5,15 @@ import type { Effort, Mode, Tier } from '../types'
 
 // $ per million tokens; cache writes bill at 1.25x input. Effort is the default
 // per tier; automatic routing never picks xhigh or max (see /route effort).
-// Opus 5.5's own default is medium, and the docs say it beats Opus 5 at high on coding.
+// Opus 5.6's own default is medium, and the docs say it beats Opus 5 at high on coding.
 const TIERS = {
   simple: { model: 'claude-haiku-5-5', effort: 'low', input: 0.1, output: 0.5, cacheRead: 0.01 },
-  standard: { model: 'claude-sonnet-5-5', effort: 'medium', input: 2, output: 10, cacheRead: 0.2 },
-  complex: { model: 'claude-opus-5-5', effort: 'medium', input: 4, output: 20, cacheRead: 0.2 },
-  // Fable and Mythos: manual only (/route fable|mythos), 2.5x Opus price, double confirmation.
-  // The classifier never picks them (not in LABELS). Mythos 5.1 needs Project Glasswing access.
-  frontier: { model: 'claude-fable-5-1', effort: 'medium', input: 10, output: 50, cacheRead: 0.25 },
-  mythos: { model: 'claude-mythos-5-1', effort: 'medium', input: 10, output: 50, cacheRead: 0.25 },
+  standard: { model: 'claude-sonnet-5-6', effort: 'medium', input: 2, output: 10, cacheRead: 0.1 },
+  complex: { model: 'claude-opus-5-6', effort: 'medium', input: 4, output: 20, cacheRead: 0.2 },
+  // Fable and Mythos: manual only (/route fable|mythos), 2x Opus price, double confirmation.
+  // The classifier never picks them (not in LABELS). Mythos 5.2 needs Project Glasswing access.
+  frontier: { model: 'claude-fable-5-2', effort: 'medium', input: 8, output: 40, cacheRead: 0.2 },
+  mythos: { model: 'claude-mythos-5-2', effort: 'medium', input: 8, output: 40, cacheRead: 0.2 },
 } as const
 
 // Powerline-style separator on a terminal (needs a Nerd/Powerline font).
@@ -138,12 +138,12 @@ export const register: Register = on => {
     const next: Mode | undefined = arg === '' ? (current === 'off' ? 'auto' : 'off') : ALIASES[arg]
     if (next === undefined) return { text: USAGE }
 
-    // Fable and Mythos are 2.5x Opus: two separate yeses, and any other answer leaves the route alone.
+    // Fable and Mythos are 2x Opus: two separate yeses, and any other answer leaves the route alone.
     if (GATED.some(g => g === next) && next !== current) {
       const { model, input, output } = TIERS[next as (typeof GATED)[number]]
       const price = `$${input}/$${output} per MTok`
       if (
-        !(await yes(`Lock every turn to ${model} (${price}, 2.5x Opus)?`)) ||
+        !(await yes(`Lock every turn to ${model} (${price}, 2x Opus)?`)) ||
         !(await yes(`Really? Every turn bills at ${price} until you run /route auto.`))
       ) {
         return { text: `Router unchanged (${model} not approved).` }
