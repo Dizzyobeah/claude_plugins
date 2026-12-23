@@ -5,8 +5,8 @@ A Claude Code mod that classifies every prompt you type and runs the turn on the
 | Tier | Examples | Model | Effort |
 | --- | --- | --- | --- |
 | simple | file renames, git commits, quick lookups | `claude-haiku-5-5` | low |
-| standard | features, refactors, tests, typical bug fixes | `claude-sonnet-5-5` | medium |
-| complex | architecture, deep debugging, multi-file logic | `claude-opus-5-5` | medium |
+| standard | features, refactors, tests, typical bug fixes | `claude-sonnet-5-6` | medium |
+| complex | architecture, deep debugging, multi-file logic | `claude-opus-5-6` | medium |
 
 Classification is one fast Haiku call (`$.model.classify`) before the prompt runs; if it fails the turn keeps the current route (Sonnet at the start of a session).
 Subagents keep their own models.
@@ -14,12 +14,12 @@ Subagents keep their own models.
 A band above the prompt shows the live route and session totals:
 
 ```
- 🤖 Router Active  claude-sonnet-5-5 · effort medium  41.2k tok · $0.0912 · saved $0.0911 vs Opus 
+ 🤖 Router Active  claude-sonnet-5-6 · effort medium  41.2k tok · $0.0912 · saved $0.0911 vs Opus 
 ```
 
 It sets no colours or styles of its own, so it inherits Claude's theme. In a terminal it draws Powerline arrow separators, so it needs a Powerline/Nerd Font; without one the arrows show as boxes. In the desktop app it draws `·` separators.
 
-Savings compare each turn's tokens with the same tokens billed at Opus 5.5 list price.
+Savings compare each turn's tokens with the same tokens billed at Opus 5.6 list price.
 
 ## Control it: `/route`
 
@@ -29,7 +29,7 @@ Savings compare each turn's tokens with the same tokens billed at Opus 5.5 list 
 | `/route on` / `auto` | Classify and route each prompt (default) |
 | `/route off` | Router steps aside; your session model runs |
 | `/route haiku` / `sonnet` / `opus` | Lock every turn to that model, no classification |
-| `/route fable` / `mythos` | Lock every turn to `claude-fable-5-1` or `claude-mythos-5-1` ($10/$50 per MTok, 2.5× Opus), effort `medium`. Asks you to confirm twice |
+| `/route fable` / `mythos` | Lock every turn to `claude-fable-5-2` or `claude-mythos-5-2` ($8/$40 per MTok, 2× Opus), effort `medium`. Asks you to confirm twice |
 | `/route effort <level>` | Use this effort for every routed turn (`low`, `medium`, `high`; `xhigh`/`max` see below) |
 | `/route effort xhigh` / `max` | Same, but asks you to confirm first |
 | `/route effort default` | Back to each tier's default effort |
@@ -37,7 +37,7 @@ Savings compare each turn's tokens with the same tokens billed at Opus 5.5 list 
 
 The band shows `Router Active`, `Router Off` (dim, with the session model) or `Router Locked`, plus the effort. `/route` choices are saved and come back in a new session and after `/clear`, `/resume` or `/branch`, except a Fable or Mythos lock, which comes back as `auto`. The token and cost totals are for the current conversation.
 
-Automatic routing never picks `xhigh`, `max` or Fable; they burn tokens fast, so `xhigh`/`max` need your explicit yes each time, and Fable and Mythos only run when you lock them with `/route fable` or `/route mythos` and answer yes to two separate confirmations. A dismissed or unanswered dialog counts as no. Mythos 5.1 is only available to Project Glasswing participants; without access its requests fail.
+Automatic routing never picks `xhigh`, `max` or Fable; they burn tokens fast, so `xhigh`/`max` need your explicit yes each time, and Fable and Mythos only run when you lock them with `/route fable` or `/route mythos` and answer yes to two separate confirmations. A dismissed or unanswered dialog counts as no. Mythos 5.2 is only available to Project Glasswing participants; without access its requests fail.
 
 ## Install
 
@@ -52,7 +52,7 @@ Or try it locally: `claude --plugin-dir ./model-router`.
 
 ## Notes
 
-- Prices (per MTok, in `hooks/register.tsx` → `TIERS`): Haiku 5.5 $0.10/$0.50, Sonnet 5.5 $2/$10, Opus 5.5 $4/$20, Fable 5.1 and Mythos 5.1 $10/$50 (cache reads $0.25); cache writes 1.25× input. Update them there when pricing changes.
+- Prices (per MTok, in `hooks/register.tsx` → `TIERS`): Haiku 5.5 $0.10/$0.50, Sonnet 5.6 $2/$10, Opus 5.6 $4/$20, Fable 5.2 and Mythos 5.2 $8/$40 (cache reads $0.20); cache writes 1.25× input. Update them there when pricing changes.
 - Default effort per tier is also in `TIERS`. Effort is sent on each `turn.step`; a model without effort support is sent none.
 - Switching models between turns starts a fresh prompt cache on the new model, so a route change costs a cache write.
 - The classifier call's own tokens are not counted in the totals.
